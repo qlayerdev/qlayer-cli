@@ -1,0 +1,21 @@
+[package]
+name = "qlayer-keystore"
+description = "Encrypted key file (qlayerKeystore 1): Argon2id + XChaCha20-Poly1305 over a canonical, fully authenticated header"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+[dependencies]
+qlayer-types = { path = "../qlayer-types" }
+qlayer-proof = { path = "../qlayer-proof" }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+getrandom.workspace = true
+argon2.workspace = true
+chacha20poly1305.workspace = true
+[lints]
+workspace = true

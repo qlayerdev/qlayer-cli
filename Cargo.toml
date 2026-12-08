@@ -1,0 +1,60 @@
+[workspace]
+resolver = "3"
+members = [
+  "crates/qlayer-types",
+  "crates/qlayer-proof",
+  "crates/qlayer-crypto",
+  "crates/qlayer-keystore",
+  "crates/qlayer-chain",
+  "crates/cellframe-sys",
+  "crates/cellframe-adapter",
+  "crates/qlayer-crypto-worker",
+  "crates/qlayer-cli",
+]
+default-members = [
+  "crates/qlayer-types",
+  "crates/qlayer-proof",
+  "crates/qlayer-crypto",
+  "crates/qlayer-keystore",
+  "crates/qlayer-chain",
+  "crates/qlayer-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+# 1.87: the patched ctutils (RUSTSEC-2026-0385), which the keystore's KDF builds on, needs it.
+# The chain crate declares a newer minimum of its own.
+rust-version = "1.87"
+publish = false
+license = "GPL-3.0-or-later"
+repository = "https://github.com/qlayerdev/qlayer-cli"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+thiserror = "2"
+sha2 = "0.10"
+sha3 = "0.10"
+hex = "0.4"
+base64 = "0.22"
+getrandom = "0.3"
+clap = { version = "4", features = ["derive"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time"] }
+zeroize = "1"
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc", "zeroize"] }
+rpassword = "7"
+# Safe wrappers for the process limits the worker and its launcher set (no core dumps).
+rustix = { version = "1", default-features = false, features = ["std", "process"] }
+cc = "1"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# Argon2id at the keystore's real cost (64 MiB, 3 passes) takes seconds unoptimized; keep the
+# memory-hard KDF optimized in dev and test builds so tests use production parameters.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3

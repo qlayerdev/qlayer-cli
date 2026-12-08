@@ -1,0 +1,36 @@
+{
+ "envelope": {
+  "protocol": "qlp-001",
+  "version": 1,
+  "domain": {
+   "chainId": 46630,
+   "proofRegistry": null,
+   "audience": "qlayer-proof-v1"
+  },
+  "subject": {
+   "type": "key",
+   "id": "0xabababababababababababababababababababababababababababababababab"
+  },
+  "action": "document.signed",
+  "payload": {
+   "hashAlgorithm": "sha-256",
+   "hash": "0x5bf754b61f8e37365598745f880ce53f93fd6d2b3dcce0139280ee94babb0ab8",
+   "mediaType": "text/plain; charset=utf-8",
+   "byteLength": 30
+  },
+  "key": {
+   "id": "0xabababababababababababababababababababababababababababababababab",
+   "version": 1,
+   "provider": "cellframe-dap",
+   "algorithm": "cellframe-dap/dilithium-mode1/sha3-256/dap-sign-v1"
+  },
+  "nonce": "AAECAwQFBgcICQoLDA0ODw",
+  "issuedAt": "2026-12-04T00:00:00Z",
+  "expiresAt": null,
+  "signature": "c2lnbmF0dXJlLXBsYWNlaG9sZGVy"
+ },
+ "payloadHash": "0x5bf754b61f8e37365598745f880ce53f93fd6d2b3dcce0139280ee94babb0ab8",
+ "signingInputSha256": "0xa343c91e1312214896b4a11f4a5d0a334f695020f74bf17073effc9267f9d759",
+ "signingInputJcs": "{\"action\":\"document.signed\",\"domain\":{\"audience\":\"qlayer-proof-v1\",\"chainId\":46630,\"proofRegistry\":null},\"expiresAt\":null,\"issuedAt\":\"2026-12-04T00:00:00Z\",\"key\":{\"algorithm\":\"cellframe-dap/dilithium-mode1/sha3-256/dap-sign-v1\",\"id\":\"0xabababababababababababababababababababababababababababababababab\",\"provider\":\"cellframe-dap\",\"version\":1},\"nonce\":\"AAECAwQFBgcICQoLDA0ODw\",\"payload\":{\"byteLength\":30,\"hash\":\"0x5bf754b61f8e37365598745f880ce53f93fd6d2b3dcce0139280ee94babb0ab8\",\"hashAlgorithm\":\"sha-256\",\"mediaType\":\"text/plain; charset=utf-8\"},\"protocol\":\"qlp-001\",\"subject\":{\"id\":\"0xabababababababababababababababababababababababababababababababab\",\"type\":\"key\"},\"version\":1}",
+ "commitment": "0x9f6d5821f87613fce67b2db724488877ecc6889697989a4f5c78c562a5fa1893"
+}

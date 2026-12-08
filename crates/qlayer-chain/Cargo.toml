@@ -1,0 +1,24 @@
+[package]
+name = "qlayer-chain"
+description = "Read-only access to the QLAYER registries on Robinhood Chain. Holds no keys and sends no transactions."
+version.workspace = true
+edition.workspace = true
+# Alloy 2 needs a newer compiler than the rest of the workspace declares; rust-toolchain.toml pins 1.97.0.
+rust-version = "1.94.1"
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+qlayer-types = { path = "../qlayer-types" }
+# Read side only: no `signer-*` feature is enabled, so this crate cannot hold or use a wallet key.
+alloy = { version = "2.7", default-features = false, features = ["std", "contract", "provider-http", "reqwest", "reqwest-rustls-tls", "rpc-types"] }
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true
+
+[lints]
+workspace = true

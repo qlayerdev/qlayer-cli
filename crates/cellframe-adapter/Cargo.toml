@@ -1,0 +1,16 @@
+[package]
+name = "cellframe-adapter"
+description = "Safe CryptoProvider over cellframe-sys (Cellframe DAP SDK)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+[dependencies]
+cellframe-sys = { path = "../cellframe-sys" }
+qlayer-crypto = { path = "../qlayer-crypto" }
+qlayer-types = { path = "../qlayer-types" }
+zeroize.workspace = true
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

@@ -1,0 +1,12 @@
+{
+  "algorithmHashes": {
+    "cellframe-dap/dilithium-mode1/sha3-256/dap-sign-v1": "0x4a91de8635f6c3d1501a16013857a31fd4ce6a46355ba9550ea013a48c90d137",
+    "cellframe-dap/falcon/sha3-256/dap-sign-v1": "0xc9b015d0600e179e519be44062ed9054799a9a89de85ae6f424a9b9d6a2e1915"
+  },
+  "chainId": 46630,
+  "compiler": "solc 0.8.28, evm shanghai, optimizer 200 runs",
+  "identityKeyRegistry": "0x4831Ca754ddd299E916b600D47377ae2d90a4df0",
+  "network": "testnet",
+  "proofRegistry": "0x278e5E1869dA081659f0c24eEE7ca7A5AdC8341a",
+  "schemaVersion": 1
+}

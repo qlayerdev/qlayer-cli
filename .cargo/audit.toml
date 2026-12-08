@@ -1,0 +1,19 @@
+# cargo-audit configuration. Run from the repository root: cargo audit
+#
+# cargo-audit reads Cargo.lock, which also lists optional crates that no workspace binary
+# builds. Accepted advisories, each with its reason; keep in step with deny.toml.
+[advisories]
+ignore = [
+    # crypto-bigint 0.5 timing variability. Built only inside alloy's k256; no secp256k1 secret
+    # exists in this workspace (no signer). Fixed in 0.7.6, which needs alloy to move.
+    "RUSTSEC-2026-0387",
+    # SQLite C library via libsqlite3-sys 0.38. In Cargo.lock only: it belongs to sqlx's
+    # optional SQLite driver, which is not enabled (`cargo tree -i libsqlite3-sys` is empty).
+    "RUSTSEC-2026-0459",
+    # Unmaintained, no known vulnerability. chrono and derivative are in Cargo.lock only
+    # (optional dependencies that are not built); paste is a build-time macro used by
+    # alloy-primitives.
+    "RUSTSEC-2026-0543",
+    "RUSTSEC-2024-0388",
+    "RUSTSEC-2024-0436",
+]

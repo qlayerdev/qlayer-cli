@@ -1,0 +1,35 @@
+{
+  "name": "qlayer",
+  "version": "0.0.0-dev",
+  "description": "QLAYER command line: post-quantum (Dilithium, Falcon) keys and signed proofs, checked against the QLAYER registries on Robinhood Chain testnet. Experimental, not audited.",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/qlayerdev/qlayer-cli#readme",
+  "bugs": "https://github.com/qlayerdev/qlayer-cli/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/qlayerdev/qlayer-cli.git"
+  },
+  "keywords": [
+    "qlayer",
+    "post-quantum",
+    "dilithium",
+    "falcon",
+    "signature",
+    "cli",
+    "robinhood-chain"
+  ],
+  "bin": {
+    "qlayer": "bin/qlayer.js"
+  },
+  "files": [
+    "bin/qlayer.js",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "optionalDependencies": {
+    "qlayer-darwin-arm64": "0.0.0-dev",
+    "qlayer-linux-x64": "0.0.0-dev"
+  }
+}

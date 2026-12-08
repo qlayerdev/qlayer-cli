@@ -1,0 +1,11 @@
+/target
+/native/.dap
+/native/.dap-fuzz
+# cargo-fuzz: build output, the corpus it grows and the crashes it finds (seeds/ is kept)
+/crates/*/fuzz/target
+/crates/*/fuzz/corpus
+/crates/*/fuzz/artifacts
+/crates/*/fuzz/coverage
+/dist
+/THIRD_PARTY_LICENSES.txt
+node_modules/

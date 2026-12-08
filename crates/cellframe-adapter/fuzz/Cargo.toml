@@ -1,0 +1,38 @@
+# cargo-fuzz targets for the native boundary (adapter -> shim -> Cellframe DAP SDK). Test
+# binaries of the adapter: built only by `cargo fuzz` on a nightly toolchain, not a member of
+# the workspace and not part of any release. Run them with ./fuzz.sh, which
+# points the build at the instrumented SDK copy (native/build-dap-sdk-fuzz.sh).
+[package]
+name = "cellframe-adapter-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "GPL-3.0-or-later"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+cellframe-adapter = { path = ".." }
+qlayer-crypto = { path = "../../qlayer-crypto" }
+qlayer-types = { path = "../../qlayer-types" }
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "ffi_verify"
+path = "fuzz_targets/ffi_verify.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ffi_keys"
+path = "fuzz_targets/ffi_keys.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

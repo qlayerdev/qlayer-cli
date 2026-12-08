@@ -1,0 +1,28 @@
+# cargo-fuzz targets for the worker IPC protocol. Built only by `cargo fuzz` on a nightly
+# toolchain; not a member of the backend workspace and not part of any release.
+#
+#   cd crates/qlayer-crypto
+#   cargo +nightly fuzz run ipc_frames fuzz/corpus/ipc_frames fuzz/seeds/ipc_frames -- -max_total_time=3600
+[package]
+name = "qlayer-crypto-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+qlayer-crypto = { path = ".." }
+serde = "1"
+serde_json = "1"
+
+[[bin]]
+name = "ipc_frames"
+path = "fuzz_targets/ipc_frames.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

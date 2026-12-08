@@ -1,0 +1,22 @@
+[package]
+name = "qlayer-crypto-worker"
+description = "Isolated local process that owns native Cellframe keys; speaks bounded IPC on stdio"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+license.workspace = true
+repository.workspace = true
+[dependencies]
+cellframe-adapter = { path = "../cellframe-adapter" }
+qlayer-crypto = { path = "../qlayer-crypto" }
+qlayer-keystore = { path = "../qlayer-keystore" }
+qlayer-proof = { path = "../qlayer-proof" }
+qlayer-types = { path = "../qlayer-types" }
+serde_json.workspace = true
+zeroize.workspace = true
+rpassword.workspace = true
+[lints]
+workspace = true
+[dev-dependencies]
+base64.workspace = true

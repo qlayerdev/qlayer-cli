@@ -1,0 +1,21 @@
+# cargo about: licence texts of every Rust crate compiled into the release binaries.
+#   cargo about generate --locked about.hbs -o THIRD_PARTY_LICENSES.txt
+accepted = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+targets = ["aarch64-apple-darwin", "x86_64-unknown-linux-gnu"]
+# Build scripts and tests are not shipped.
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+# The workspace's own crates are GPL-3.0-or-later; LICENSE covers them.
+private = { ignore = true }

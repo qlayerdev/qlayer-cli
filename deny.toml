@@ -1,0 +1,67 @@
+# cargo-deny configuration. Run from the repository root:
+#
+#   cargo deny --all-features check
+#
+# Advisories, licences, banned crates and sources for everything that is compiled into any
+# workspace binary. `cargo audit` (configured in .cargo/audit.toml) reads Cargo.lock instead
+# and so also sees optional crates that are never built; both lists of accepted advisories
+# must say why, and are checked again whenever the dependency named in the reason moves.
+
+[graph]
+all-features = true
+
+[advisories]
+unmaintained = "all"
+yanked = "deny"
+ignore = [
+    { id = "RUSTSEC-2026-0387", reason = "crypto-bigint 0.5: operations meant to be constant-time are not. It is built only as part of alloy's k256 (secp256k1 types for the read-only provider). This workspace never holds a secp256k1 secret: there is no signer (tests/no_evm_keys.rs, [bans] below). The fix is in 0.7.6, which needs alloy to move to elliptic-curve 0.14." },
+    { id = "RUSTSEC-2024-0436", reason = "paste is unmaintained (no known vulnerability). A build-time macro used by alloy-primitives; nothing to move to until alloy does." },
+]
+
+[bans]
+multiple-versions = "allow"
+wildcards = "deny"
+allow-wildcard-paths = true
+# No local EVM signer may be linked: the CLI holds no EVM key and sends
+# no transaction. crates/qlayer-chain/tests/no_evm_keys.rs checks the same list against Cargo.lock.
+deny = [
+    { crate = "alloy-signer-local", reason = "the CLI holds no EVM key" },
+    { crate = "alloy-signer-ledger", reason = "the CLI holds no EVM key" },
+    { crate = "alloy-signer-trezor", reason = "the CLI holds no EVM key" },
+    { crate = "alloy-signer-aws", reason = "the CLI holds no EVM key" },
+    { crate = "alloy-signer-gcp", reason = "the CLI holds no EVM key" },
+    { crate = "alloy-node-bindings", reason = "starts a node with unlocked dev keys; tests start anvil themselves" },
+    { crate = "eth-keystore", reason = "the CLI holds no EVM key" },
+    { crate = "coins-bip32", reason = "the CLI holds no EVM key" },
+    { crate = "coins-bip39", reason = "the CLI holds no EVM key" },
+    { crate = "ethers-signers", reason = "the CLI holds no EVM key" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+
+[licenses]
+# The third-party licences in the graph today, so that a new one shows up as a failure.
+# This is an inventory, not a legal opinion: the project's own licence is not chosen (D-04)
+# and a legal review is still required before any binary is distributed.
+allow = [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "CC0-1.0",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "Unicode-3.0",
+    "Unlicense",
+    "Zlib",
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+# The workspace's own crates (publish = false): no licence chosen yet (D-04), except the three
+# that link Cellframe and are GPL-3.0-or-later.
+ignore = true

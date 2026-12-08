@@ -1,0 +1,88 @@
+# Push a tag v<version> (the version in Cargo.toml) to release:
+#   1. ci.yml builds, tests and packages both platforms;
+#   2. the GitHub release gets the archives and SHA256SUMS;
+#   3. npm gets the platform packages, then the qlayer package that depends on them.
+# Needs the repository secret NPM_TOKEN (an npm automation or granular token that may publish
+# qlayer, qlayer-darwin-arm64 and qlayer-linux-x64). Re-running the workflow skips whatever is
+# already published.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-22.04
+    environment: release
+    permissions:
+      contents: write # the GitHub release
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: packages-*
+          path: dist
+          merge-multiple: true
+
+      - name: Version
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # A pre-release version (1.0.0-rc.1) is published under the npm tag "next", not "latest".
+          case "$version" in *-*) echo "npm_tag=next" >> "$GITHUB_OUTPUT" ;; *) echo "npm_tag=latest" >> "$GITHUB_OUTPUT" ;; esac
+          ls -l dist
+
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          cd dist
+          sha256sum qlayer-v"$VERSION"-*.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            echo "release $GITHUB_REF_NAME exists; uploading any missing files"
+            gh release upload "$GITHUB_REF_NAME" qlayer-v"$VERSION"-*.tar.gz SHA256SUMS --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" qlayer-v"$VERSION"-*.tar.gz SHA256SUMS \
+              --title "qlayer $VERSION" \
+              --notes "Prebuilt qlayer and qlayer-crypto-worker for macOS on Apple silicon (13+) and Linux x86_64 (glibc 2.35+).
+
+          Install with \`npm install -g qlayer\`, or unpack an archive and keep both binaries in one directory on your PATH. Check the download against SHA256SUMS.
+
+          Experimental testnet software, not audited. GPL-3.0-or-later: the source is this repository at $GITHUB_REF_NAME, and the Cellframe DAP SDK commit pinned in native/build-dap-sdk.sh."
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: npm publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+          NPM_TAG: ${{ steps.version.outputs.npm_tag }}
+        run: |
+          publish() {
+            if npm view "$1@$VERSION" version >/dev/null 2>&1; then
+              echo "$1@$VERSION is already published"
+            else
+              npm publish "dist/$1-$VERSION.tgz" --access public --provenance --tag "$NPM_TAG"
+            fi
+          }
+          # Platform packages first: qlayer must never point at a version that does not exist.
+          publish qlayer-darwin-arm64
+          publish qlayer-linux-x64
+          publish qlayer
