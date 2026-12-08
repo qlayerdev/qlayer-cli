@@ -27,7 +27,7 @@ jobs:
           - os: ubuntu-22.04 # glibc 2.35: the oldest glibc the Linux binaries need
             target: linux-x64
             xkcp: plainc # the SDK default compiles Keccak with -march=native
-          - os: macos-14
+          - os: macos-15 # Apple silicon; macos-14 runners are retired
             target: darwin-arm64
             xkcp: ''
     runs-on: ${{ matrix.os }}

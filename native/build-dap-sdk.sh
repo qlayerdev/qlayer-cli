@@ -25,7 +25,17 @@ case "${QLAYER_XKCP:-default}" in
   default) XKCP_PLAINC=OFF ;;
   *) echo "QLAYER_XKCP must be plainc or unset" >&2; exit 1 ;;
 esac
+# The SDK builds with -Werror. GCC 11-13 (Ubuntu 22.04, the release builder) report
+# -Warray-bounds and -Warray-parameter in the bundled Kyber code, whose AES helper declares
+# sk_exp[64] while every caller passes sk_exp[120]: a wrong declaration, not an overflow (GCC 14
+# no longer reports it). Those two stay warnings; everything else is still an error. Kyber is
+# linked as a dependency of dap_crypto but QLAYER never calls it.
+EXTRA_CFLAGS=""
+if [ "$(uname -s)" = Linux ]; then
+  EXTRA_CFLAGS="-Wno-error=array-bounds -Wno-error=array-parameter"
+fi
 cmake -S "$ROOT/src" -B "$ROOT/build" -DDAPSDK_MODULES="core crypto" -DCMAKE_BUILD_TYPE=Release -DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+  -DCMAKE_C_FLAGS="$EXTRA_CFLAGS" \
   -DDAP_CRYPTO_XKCP_PLAINC="$XKCP_PLAINC" \
   ${MACOSX_DEPLOYMENT_TARGET:+-DCMAKE_OSX_DEPLOYMENT_TARGET="$MACOSX_DEPLOYMENT_TARGET"} >/dev/null
 # One XKCP archive only: cellframe-sys links whichever it finds, so drop one left by an earlier variant.
