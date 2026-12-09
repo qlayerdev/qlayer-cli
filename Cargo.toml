@@ -21,7 +21,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 # 1.87: the patched ctutils (RUSTSEC-2026-0385), which the keystore's KDF builds on, needs it.
 # The chain crate declares a newer minimum of its own.

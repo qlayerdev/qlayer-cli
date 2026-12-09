@@ -163,3 +163,13 @@ jobs:
           cargo deny check
           cargo audit -f crates/qlayer-crypto/fuzz/Cargo.lock
           cargo audit -f crates/cellframe-adapter/fuzz/Cargo.lock
+      # release.yml publishes only if this marker exists: the audit job's result is not visible to
+      # it otherwise, because the build result also covers the macOS job that may find no runner.
+      - name: Audit passed marker
+        run: mkdir -p audit && echo "${GITHUB_SHA}" > audit/audit-passed
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-audit
+          path: audit/audit-passed
+          if-no-files-found: error
+          retention-days: 7

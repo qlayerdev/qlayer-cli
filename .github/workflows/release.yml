@@ -24,7 +24,8 @@ jobs:
   publish:
     needs: build
     # Also when the build reports failure: that may only be a macOS job no runner picked up. The
-    # "Required packages" step below stops the release unless Linux was built and tested.
+    # "Required packages" step below stops the release unless the audit passed and Linux was
+    # built and tested.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     environment: release
@@ -53,7 +54,9 @@ jobs:
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          # ci.yml uploads a package only after its platform's tests and install check passed.
+          # ci.yml uploads a package only after its platform's tests and install check passed, and
+          # the audit marker only after cargo audit and cargo deny passed.
+          [ -f dist/audit-passed ] || { echo "::error::the audit job did not pass"; exit 1; }
           for f in "qlayer-$VERSION.tgz" "qlayer-linux-x64-$VERSION.tgz" "qlayer-v$VERSION-linux-x64.tar.gz"; do
             [ -f "dist/$f" ] || { echo "::error::dist/$f is missing: the Linux build did not pass"; exit 1; }
           done
