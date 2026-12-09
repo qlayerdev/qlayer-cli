@@ -2,6 +2,9 @@
 #   1. ci.yml builds, tests and packages both platforms;
 #   2. the GitHub release gets the archives and SHA256SUMS;
 #   3. npm gets the platform packages, then the qlayer package that depends on them.
+# Linux is required. If no macOS runner picked up its job, the release goes out without the macOS
+# package, and npm/scripts/publish-darwin.sh adds it from a Mac afterwards; until then npm skips
+# the missing optional dependency and `qlayer` on a Mac says the platform package is missing.
 # Needs the repository secret NPM_TOKEN (an npm automation or granular token that may publish
 # qlayer, qlayer-darwin-arm64 and qlayer-linux-x64). Re-running the workflow skips whatever is
 # already published.
@@ -20,6 +23,9 @@ jobs:
 
   publish:
     needs: build
+    # Also when the build reports failure: that may only be a macOS job no runner picked up. The
+    # "Required packages" step below stops the release unless Linux was built and tested.
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-22.04
     environment: release
     permissions:
@@ -43,6 +49,16 @@ jobs:
           case "$version" in *-*) echo "npm_tag=next" >> "$GITHUB_OUTPUT" ;; *) echo "npm_tag=latest" >> "$GITHUB_OUTPUT" ;; esac
           ls -l dist
 
+      - name: Required packages
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # ci.yml uploads a package only after its platform's tests and install check passed.
+          for f in "qlayer-$VERSION.tgz" "qlayer-linux-x64-$VERSION.tgz" "qlayer-v$VERSION-linux-x64.tar.gz"; do
+            [ -f "dist/$f" ] || { echo "::error::dist/$f is missing: the Linux build did not pass"; exit 1; }
+          done
+          [ -f "dist/qlayer-darwin-arm64-$VERSION.tgz" ] || echo "::warning::no macOS package in this run"
+
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -57,7 +73,7 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" qlayer-v"$VERSION"-*.tar.gz SHA256SUMS \
               --title "qlayer $VERSION" \
-              --notes "Prebuilt qlayer and qlayer-crypto-worker for macOS on Apple silicon (13+) and Linux x86_64 (glibc 2.35+).
+              --notes "Prebuilt qlayer and qlayer-crypto-worker for Linux x86_64 (glibc 2.35+) and macOS on Apple silicon (13+). The macOS archive is built on a Mac and may be added after the Linux one.
 
           Install with \`npm install -g qlayer\`, or unpack an archive and keep both binaries in one directory on your PATH. Check the download against SHA256SUMS.
 
@@ -78,11 +94,13 @@ jobs:
           publish() {
             if npm view "$1@$VERSION" version >/dev/null 2>&1; then
               echo "$1@$VERSION is already published"
+            elif [ ! -f "dist/$1-$VERSION.tgz" ] && [ "$2" = optional ]; then
+              echo "::warning::$1 was not built (no runner); publish it with npm/scripts/publish-darwin.sh"
             else
               npm publish "dist/$1-$VERSION.tgz" --access public --provenance --tag "$NPM_TAG"
             fi
           }
-          # Platform packages first: qlayer must never point at a version that does not exist.
-          publish qlayer-darwin-arm64
+          # Platform packages first, so qlayer points at versions that exist where they were built.
+          publish qlayer-darwin-arm64 optional
           publish qlayer-linux-x64
           publish qlayer

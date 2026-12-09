@@ -144,6 +144,8 @@ Pushing a tag `v<version>` that matches the version in `Cargo.toml` runs `.githu
 
 `npm/scripts/package.mjs` assembles the packages.
 
+The Linux build is required. If GitHub has no macOS runner for the macOS job, the release still goes out with the Linux package and the `qlayer` launcher. The macOS package is then added from a Mac with Apple silicon: check out the tag and run `npm/scripts/publish-darwin.sh`. The script runs the same tests and install check as CI. It then publishes `qlayer-darwin-arm64` and adds the macOS archive to the release and to `SHA256SUMS`. A package published this way has no npm provenance attestation.
+
 ## Licence
 
 GPL-3.0-or-later; see [LICENSE](LICENSE). The binaries statically link the Cellframe DAP SDK, which is GPL-3.0-or-later. [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) lists everything else they contain and where its corresponding source is. Every release archive and npm package also includes the licence texts and `THIRD_PARTY_LICENSES.txt`, which lists every Rust crate compiled in.

@@ -31,6 +31,10 @@ jobs:
             target: darwin-arm64
             xkcp: ''
     runs-on: ${{ matrix.os }}
+    # GitHub often has no macOS arm64 runner for this account (the job is never picked up). That
+    # must not hold back the Linux release: the macOS package is then built and published from a
+    # Mac with npm/scripts/publish-darwin.sh. A macOS failure still shows as a failed job.
+    continue-on-error: ${{ matrix.target == 'darwin-arm64' }}
     env:
       MACOSX_DEPLOYMENT_TARGET: '13.0'
       QLAYER_XKCP: ${{ matrix.xkcp }}
