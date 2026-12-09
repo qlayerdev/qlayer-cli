@@ -100,7 +100,8 @@ jobs:
             elif [ ! -f "dist/$1-$VERSION.tgz" ] && [ "$2" = optional ]; then
               echo "::warning::$1 was not built (no runner); publish it with npm/scripts/publish-darwin.sh"
             else
-              npm publish "dist/$1-$VERSION.tgz" --access public --provenance --tag "$NPM_TAG"
+              # "./" matters: npm reads "dist/name.tgz" as the GitHub repository dist/name.tgz.
+              npm publish "./dist/$1-$VERSION.tgz" --access public --provenance --tag "$NPM_TAG"
             fi
           }
           # Platform packages first, so qlayer points at versions that exist where they were built.

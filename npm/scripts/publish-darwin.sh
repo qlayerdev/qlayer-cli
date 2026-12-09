@@ -60,7 +60,7 @@ try="$(mktemp -d)"
   if npx qlayer verify note.proof.json --payload note.txt; then die "a changed payload verified"; fi
 )
 
-npm publish "dist/$pkg-$version.tgz" --access public
+npm publish "$ROOT/dist/$pkg-$version.tgz" --access public
 
 # Add the archive to the GitHub release and list it in SHA256SUMS.
 sums="$(mktemp -d)"
